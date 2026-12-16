@@ -122,8 +122,10 @@ pnpm dev
 
 ### Dispatch Gate PC Example
 
+Replace `<DISPATCH_API_KEY>` with the value configured in your `.env` file (default from `.env.example`: `change-me-to-a-secure-dispatch-scanner-key`):
+
 ```bash
-curl -H "X-API-Key: unit2-dispatch-gate-local-key-2026" http://localhost:8080/dispatch/check/LOT-902
+curl -H "X-API-Key: <DISPATCH_API_KEY>" http://localhost:8080/dispatch/check/LOT-902
 ```
 
 ---
