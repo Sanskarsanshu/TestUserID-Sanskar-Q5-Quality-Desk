@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, ScanBarcode, ShieldX } from 'lucide-react';
 import { apiFetch } from '../api';
 import { StatusBadge } from '../components/StatusBadge';
+import { Land, PageHead } from '@/components/ui/kestrel-primitives';
 
 interface DispatchCheckResult {
   lot_id: string;
@@ -39,87 +40,88 @@ export const DispatchPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 max-w-2xl">
-      <div>
-        <h2 className="text-xl font-semibold text-slate-900">Dispatch Eligibility Verification</h2>
-        <p className="text-xs text-slate-500">
-          Fail-closed dispatch gate check backed by the same authorization engine as{' '}
-          <code className="font-mono bg-slate-200 px-1 rounded">GET /dispatch/check/:lot_id</code>.
-          The dispatch scanner API key remains strictly server-side.
-        </p>
-      </div>
+    <div className="space-y-4 max-w-3xl">
+      <PageHead
+        title="Dispatch gate verification"
+        sub="Fail-closed authorization engine identical to GET /dispatch/check/:lot_id. The dispatch scanner API key remains strictly server-side."
+      />
 
-      <form onSubmit={handleCheck} className="bg-white rounded-lg border border-slate-200 p-4 flex gap-3">
-        <div className="relative flex-1">
-          <ScanBarcode className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            required
-            value={lotId}
-            onChange={(e) => setLotId(e.target.value)}
-            placeholder="Scan or enter Lot ID (e.g. LOT-901, LOT-901-GD1, LOT-902)"
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
-          />
+      <Land i={1} className="ks-card">
+        <form onSubmit={handleCheck} className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <ScanBarcode className="w-4 h-4 text-[var(--ks-faint)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              required
+              value={lotId}
+              onChange={(e) => setLotId(e.target.value)}
+              placeholder="Scan or enter Lot ID (e.g. LOT-901, LOT-901-GD1, LOT-902)"
+              className="ks-input pl-10 font-mono"
+            />
+          </div>
+          <button type="submit" disabled={loading} className="ks-btn ks-btn--primary">
+            {loading ? 'Verifying...' : 'Check Dispatch Gate'}
+          </button>
+        </form>
+      </Land>
+
+      {error && (
+        <div className="rounded-[14px] bg-[var(--ks-bad-bg)] p-4 text-sm text-[var(--ks-bad)]">
+          {error}
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded"
-        >
-          {loading ? 'Checking...' : 'Check Dispatch'}
-        </button>
-      </form>
-
-      {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>}
+      )}
 
       {result && (
-        <div
-          className={`rounded-lg border-2 p-5 space-y-3 ${
+        <Land
+          i={2}
+          className={`ks-card border-2 space-y-4 ${
             result.decision === 'ALLOW'
-              ? 'bg-emerald-50 border-emerald-500'
-              : 'bg-red-50 border-red-500'
+              ? 'border-[var(--ks-good)] bg-[var(--ks-good-bg)]'
+              : 'border-[var(--ks-bad)] bg-[var(--ks-bad-bg)]'
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {result.decision === 'ALLOW' ? (
-                <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+                <CheckCircle2 size={32} className="text-[var(--ks-good)]" />
               ) : (
-                <ShieldX className="w-8 h-8 text-red-600" />
+                <ShieldX size={32} className="text-[var(--ks-bad)]" />
               )}
               <div>
-                <div className="text-xs font-mono text-slate-600">LOT: {result.lot_id}</div>
-                <div className="text-2xl font-bold tracking-tight text-slate-900">
+                <div className="text-xs font-mono text-[var(--ks-muted)]">LOT: {result.lot_id}</div>
+                <div className="text-2xl font-bold tracking-tight text-[var(--ks-ink)]">
                   DISPATCH {result.decision}
                 </div>
               </div>
             </div>
-            <StatusBadge value={result.decision} className="text-sm px-3 py-1" />
+            <StatusBadge value={result.decision} className="h-7 px-3 text-xs" />
           </div>
 
-          <div className="p-3 bg-white/80 rounded border border-slate-200 text-sm text-slate-800">
+          <div className="rounded-[12px] bg-[var(--ks-card)] p-3.5 text-sm text-[var(--ks-ink)] border border-[var(--ks-hair)]">
             <strong>Reason:</strong> {result.reason}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono text-slate-700">
-            <div>
-              <span className="block text-slate-500">Quantity</span>
-              <strong>{result.quantity ?? '—'}</strong>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+            <div className="ks-well p-2.5">
+              <span className="block text-[var(--ks-faint)]">Quantity</span>
+              <strong className="text-[var(--ks-ink)]">{result.quantity ?? '—'}</strong>
             </div>
-            <div>
-              <span className="block text-slate-500">Release ID</span>
-              <strong>{result.release_id ?? '—'}</strong>
+            <div className="ks-well p-2.5">
+              <span className="block text-[var(--ks-faint)]">Release ID</span>
+              <strong className="text-[var(--ks-ink)]">{result.release_id ?? '—'}</strong>
             </div>
-            <div>
-              <span className="block text-slate-500">Latency</span>
-              <strong>{result.latency_ms !== undefined ? `${result.latency_ms} ms` : '—'}</strong>
+            <div className="ks-well p-2.5">
+              <span className="block text-[var(--ks-faint)]">Latency</span>
+              <strong className="text-[var(--ks-ink)]">
+                {result.latency_ms !== undefined ? `${result.latency_ms} ms` : '—'}
+              </strong>
             </div>
-            <div>
-              <span className="block text-slate-500">Checked At</span>
-              <strong>{result.checked_at}</strong>
+            <div className="ks-well p-2.5">
+              <span className="block text-[var(--ks-faint)]">Checked At</span>
+              <strong className="text-[var(--ks-ink)] truncate block">{result.checked_at}</strong>
             </div>
           </div>
-        </div>
+        </Land>
       )}
     </div>
   );

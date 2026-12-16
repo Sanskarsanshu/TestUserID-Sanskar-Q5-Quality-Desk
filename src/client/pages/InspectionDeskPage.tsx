@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ClipboardCheck, ShieldAlert, XCircle } from 'lucide-react';
 import { apiFetch, User } from '../api';
 import { StatusBadge } from '../components/StatusBadge';
+import { CardHead, Land, PageHead } from '@/components/ui/kestrel-primitives';
 
 interface LotDetailResponse {
   lot: {
@@ -178,18 +179,15 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-semibold text-slate-900">Quality Inspection Desk</h2>
-        <p className="text-xs text-slate-500">
-          Authoritative backend specification engine. Measurements are evaluated in exact integer micrometers (0.001 mm).
-        </p>
-      </div>
+    <div className="space-y-4">
+      <PageHead
+        title="Inspection desk"
+        sub="Authoritative backend metrology classification at 0.001 mm (µm) resolution with typo guard and automatic containment triggers."
+      />
 
-      {/* Lot Selector */}
-      <div className="bg-white rounded-lg border border-slate-200 p-4 flex flex-wrap gap-4 items-end">
+      <Land i={1} className="ks-card flex flex-wrap items-end gap-4">
         <div className="flex-1 min-w-[240px]">
-          <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-[var(--ks-muted)] mb-1.5">
             Scan or Select Production Lot
           </label>
           <select
@@ -199,7 +197,7 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
               setLastResult(null);
               setCorrectsId(null);
             }}
-            className="w-full px-3 py-2 border border-slate-300 rounded text-sm font-mono bg-white"
+            className="ks-input font-mono"
           >
             {lots.map((l) => (
               <option key={l.lot_id} value={l.lot_id}>
@@ -209,89 +207,79 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
           </select>
         </div>
         {detail && (
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-5 text-xs">
             <div>
-              <span className="text-slate-500 block">Machine</span>
-              <span className="font-mono font-semibold">{detail.lot.machine_id}</span>
+              <span className="text-[var(--ks-faint)] block">Machine</span>
+              <span className="font-mono font-semibold text-[var(--ks-ink)]">{detail.lot.machine_id}</span>
             </div>
             <div>
-              <span className="text-slate-500 block">Available</span>
-              <span className="font-mono font-semibold">
+              <span className="text-[var(--ks-faint)] block">Available</span>
+              <span className="font-mono font-semibold text-[var(--ks-ink)]">
                 {detail.lot.available_quantity} / {detail.lot.original_quantity}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Status</span>
+              <span className="text-[var(--ks-faint)] block mb-0.5">Status</span>
               <StatusBadge value={detail.lot.status} />
             </div>
           </div>
         )}
-      </div>
+      </Land>
 
       {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>
+        <div className="rounded-[14px] bg-[var(--ks-bad-bg)] px-4 py-3 text-sm font-medium text-[var(--ks-bad)]">
+          {error}
+        </div>
       )}
 
       {detail && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Specification Card */}
-          <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-              <div>
-                <div className="text-xs font-mono text-slate-500">
-                  {detail.spec.part_number} (Spec v{detail.spec.spec_version})
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900">{detail.spec.name}</h3>
-              </div>
-              <span className="text-xs bg-slate-100 border border-slate-200 px-2 py-0.5 rounded font-mono">
-                {detail.spec.dimension_name}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded">
-                <div className="font-semibold text-emerald-800">PASS</div>
-                <div className="font-mono mt-0.5 text-emerald-900">
-                  {fmtUm(detail.spec.pass_min_um)} – {fmtUm(detail.spec.pass_max_um)} mm
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Land i={2} className="ks-card space-y-3">
+            <CardHead
+              title={
+                <span className="truncate">
+                  {detail.spec.part_number} — {detail.spec.name}
+                </span>
+              }
+              tools={<span className="ks-pill font-mono">v{detail.spec.spec_version}</span>}
+            />
+            <div className="grid grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded-[12px] bg-[var(--ks-good-bg)] p-3">
+                <div className="font-semibold text-[var(--ks-good)]">PASS</div>
+                <div className="font-mono mt-1 font-semibold text-[var(--ks-ink)]">
+                  {fmtUm(detail.spec.pass_min_um)}–{fmtUm(detail.spec.pass_max_um)}
                 </div>
               </div>
-              <div className="p-2.5 bg-amber-50 border border-amber-200 rounded">
-                <div className="font-semibold text-amber-800">REWORK</div>
-                <div className="font-mono mt-0.5 text-amber-900">
-                  {fmtUm(detail.spec.rework_min_um)} – {fmtUm(detail.spec.rework_max_um)} mm
+              <div className="rounded-[12px] bg-[var(--ks-warn-bg)] p-3">
+                <div className="font-semibold text-[var(--ks-warn)]">REWORK</div>
+                <div className="font-mono mt-1 font-semibold text-[var(--ks-ink)]">
+                  {fmtUm(detail.spec.rework_min_um)}–{fmtUm(detail.spec.rework_max_um)}
                 </div>
               </div>
-              <div className="p-2.5 bg-slate-50 border border-slate-200 rounded">
-                <div className="font-semibold text-slate-700">PLAUSIBILITY</div>
-                <div className="font-mono mt-0.5 text-slate-800">
-                  {fmtUm(detail.spec.plausible_min_um)} – {fmtUm(detail.spec.plausible_max_um)} mm
+              <div className="ks-well p-3">
+                <div className="font-semibold text-[var(--ks-muted)]">PLAUSIBLE</div>
+                <div className="font-mono mt-1 font-semibold text-[var(--ks-ink)]">
+                  {fmtUm(detail.spec.plausible_min_um)}–{fmtUm(detail.spec.plausible_max_um)}
                 </div>
               </div>
             </div>
-            <p className="text-xs text-slate-600">{detail.spec.notes}</p>
-          </div>
+            <p className="text-xs text-[var(--ks-muted)]">{detail.spec.notes}</p>
+          </Land>
 
-          {/* Measurement Entry Form */}
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
-            <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-2 mb-3">
-              Record Inspection Measurement
-            </h3>
+          <Land i={3} className="ks-card">
+            <CardHead title="Record measurement" />
             {!canInspect ? (
-              <div className="text-xs text-slate-500 p-3 bg-slate-50 rounded border border-slate-200">
+              <div className="ks-well p-4 text-xs text-[var(--ks-muted)]">
                 Read-only view for role <strong>{user.role}</strong>. Only Inspectors and Quality Head can submit inspections.
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-3.5">
                 {correctsId && (
-                  <div className="p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800 flex items-center justify-between">
+                  <div className="rounded-[12px] bg-[var(--ks-soft)] px-3 py-2 text-xs text-[var(--ks-brand-ink)] flex items-center justify-between">
                     <span>
-                      Recording correction linked to <strong>{correctsId}</strong>
+                      Linked correction for <strong>{correctsId}</strong>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setCorrectsId(null)}
-                      className="underline text-blue-900"
-                    >
+                    <button type="button" onClick={() => setCorrectsId(null)} className="underline">
                       Clear
                     </button>
                   </div>
@@ -299,7 +287,7 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">
                       Measured Value (mm)
                     </label>
                     <input
@@ -308,20 +296,20 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
                       value={measurement}
                       onChange={(e) => setMeasurement(e.target.value)}
                       placeholder="e.g. 25.004"
-                      className="w-full px-3 py-2 border border-slate-300 rounded text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="ks-input font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">
                       Inspection Type
                     </label>
                     <select
                       value={inspectionType}
                       onChange={(e) => setInspectionType(e.target.value as 'HOURLY' | 'FINAL')}
-                      className="w-full px-3 py-2 border border-slate-300 rounded text-sm bg-white"
+                      className="ks-input"
                     >
                       <option value="HOURLY">HOURLY Sample</option>
-                      <option value="FINAL">FINAL Inspection (Non-PASS quarantines)</option>
+                      <option value="FINAL">FINAL Inspection</option>
                     </select>
                   </div>
                 </div>
@@ -329,53 +317,51 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
                 <button
                   type="submit"
                   disabled={submitting || !measurement.trim()}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-sm font-medium rounded"
+                  className="ks-btn ks-btn--primary w-full"
                 >
-                  <ClipboardCheck className="w-4 h-4" />
+                  <ClipboardCheck size={16} />
                   {submitting ? 'Classifying on Server...' : 'Submit Measurement'}
                 </button>
               </form>
             )}
-          </div>
+          </Land>
         </div>
       )}
 
-      {/* Backend Decision Banner */}
       {lastResult && (
-        <div
-          className={`rounded-lg border p-4 space-y-2 ${
+        <Land
+          i={1}
+          className={`ks-card border ${
             lastResult.classification.classification === 'PASS'
-              ? 'bg-emerald-50 border-emerald-300'
-              : lastResult.classification.classification === 'REWORK'
-              ? 'bg-amber-50 border-amber-300'
-              : lastResult.classification.classification === 'PENDING_REVIEW'
-              ? 'bg-orange-50 border-orange-300'
-              : 'bg-red-50 border-red-300'
+              ? 'border-[var(--ks-good)] bg-[var(--ks-good-bg)]'
+              : lastResult.classification.classification === 'SCRAP'
+              ? 'border-[var(--ks-bad)] bg-[var(--ks-bad-bg)]'
+              : 'border-[var(--ks-warn)] bg-[var(--ks-warn-bg)]'
           }`}
         >
-          <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {lastResult.classification.classification === 'PASS' ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                <CheckCircle2 size={20} className="text-[var(--ks-good)]" />
               ) : lastResult.classification.classification === 'SCRAP' ? (
-                <XCircle className="w-5 h-5 text-red-700" />
+                <XCircle size={20} className="text-[var(--ks-bad)]" />
               ) : (
-                <AlertTriangle className="w-5 h-5 text-amber-700" />
+                <AlertTriangle size={20} className="text-[var(--ks-warn)]" />
               )}
-              <span className="font-mono font-bold text-sm">
+              <span className="font-mono font-bold text-sm text-[var(--ks-ink)]">
                 {lastResult.inspection.inspection_id} — {lastResult.inspection.raw_measurement_text} mm
               </span>
               <StatusBadge value={lastResult.classification.classification} />
             </div>
-            <span className="text-xs font-mono text-slate-600">
-              PASS Range: {lastResult.classification.applicable_range.pass_min_mm}–
+            <span className="font-mono text-xs text-[var(--ks-muted)]">
+              PASS: {lastResult.classification.applicable_range.pass_min_mm}–
               {lastResult.classification.applicable_range.pass_max_mm} mm
             </span>
           </div>
-          <p className="text-xs text-slate-800">{lastResult.classification.explanation}</p>
+          <p className="mt-2 text-xs text-[var(--ks-ink)]">{lastResult.classification.explanation}</p>
           {lastResult.containment_triggered && (
-            <div className="mt-2 p-3 bg-red-100 border border-red-400 rounded flex items-start gap-2 text-xs text-red-900">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="mt-3 rounded-[12px] bg-[var(--ks-bad-bg)] border border-[var(--ks-bad)] p-3 flex items-start gap-2 text-xs text-[var(--ks-bad)]">
+              <ShieldAlert size={16} className="shrink-0 mt-0.5" />
               <div>
                 <strong>AUTOMATIC QUARANTINE TRIGGERED:</strong> Containment{' '}
                 <span className="font-mono">{lastResult.containment_triggered.containment_id}</span>{' '}
@@ -384,95 +370,96 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
                 {lastResult.containment_triggered.exempt_released_lots.length > 0 && (
                   <span>
                     {' '}
-                    Previously released &amp; packed lots preserved:{' '}
+                    Pre-released packed lots protected:{' '}
                     <strong>{lastResult.containment_triggered.exempt_released_lots.join(', ')}</strong>.
                   </span>
                 )}
               </div>
             </div>
           )}
-        </div>
+        </Land>
       )}
 
-      {/* Lot Inspection History */}
       {detail && (
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Inspection History — {detail.lot.lot_id} ({detail.inspections.length} records)
+        <Land i={4} className="ks-card overflow-hidden p-0">
+          <div className="px-5 py-3.5 border-b border-[var(--ks-hair)] flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[var(--ks-ink)]">
+              Inspection History — {detail.lot.lot_id}
             </h3>
+            <span className="ks-pill ks-num">{detail.inspections.length} records</span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
-                <tr>
-                  <th className="px-3 py-2">ID</th>
-                  <th className="px-3 py-2">Sample</th>
-                  <th className="px-3 py-2">Type</th>
-                  <th className="px-3 py-2">Measured</th>
-                  <th className="px-3 py-2">Result</th>
-                  <th className="px-3 py-2">Explanation / Notes</th>
-                  <th className="px-3 py-2">Timestamp</th>
-                  {canInspect && <th className="px-3 py-2 text-right">Actions</th>}
+            <table className="ks-num w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--ks-hair2)] text-[var(--ks-muted)]">
+                  <th className="px-4 py-2.5 font-semibold">ID</th>
+                  <th className="px-4 py-2.5 font-semibold">Sample</th>
+                  <th className="px-4 py-2.5 font-semibold">Type</th>
+                  <th className="px-4 py-2.5 font-semibold">Measured</th>
+                  <th className="px-4 py-2.5 font-semibold">Result</th>
+                  <th className="px-4 py-2.5 font-semibold">Details</th>
+                  <th className="px-4 py-2.5 font-semibold">Timestamp</th>
+                  {canInspect && <th className="px-4 py-2.5 font-semibold text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--ks-hair)]">
                 {detail.inspections.map((i) => (
-                  <tr key={i.inspection_id} className={i.is_voided ? 'bg-slate-50 opacity-70' : ''}>
-                    <td className="px-3 py-2 font-mono font-medium">
+                  <tr key={i.inspection_id} className={i.is_voided ? 'opacity-60' : 'hover:bg-[var(--ks-well)]/60'}>
+                    <td className="px-4 py-2.5 font-mono font-semibold text-[var(--ks-ink)]">
                       {i.inspection_id}
                       {i.corrects_inspection_id && (
-                        <div className="text-[10px] text-blue-700">Corrects {i.corrects_inspection_id}</div>
+                        <div className="text-[10px] text-[var(--ks-brand)]">
+                          Corrects {i.corrects_inspection_id}
+                        </div>
                       )}
                     </td>
-                    <td className="px-3 py-2 font-mono">#{i.sample_number}</td>
-                    <td className="px-3 py-2">{i.inspection_type}</td>
-                    <td className="px-3 py-2 font-mono font-semibold">{i.raw_measurement_text} mm</td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2.5 font-mono">#{i.sample_number}</td>
+                    <td className="px-4 py-2.5 text-[var(--ks-muted)]">{i.inspection_type}</td>
+                    <td className="px-4 py-2.5 font-mono font-semibold text-[var(--ks-ink)]">
+                      {i.raw_measurement_text} mm
+                    </td>
+                    <td className="px-4 py-2.5">
                       <StatusBadge value={i.is_voided ? 'VOIDED' : i.classification} />
                     </td>
-                    <td className="px-3 py-2 max-w-xs text-slate-600">
+                    <td className="px-4 py-2.5 max-w-xs text-[var(--ks-muted)]">
                       <div>{i.explanation}</div>
                       {i.void_reason && (
-                        <div className="text-red-700 mt-0.5">Void reason: {i.void_reason}</div>
+                        <div className="text-[var(--ks-bad)] mt-0.5">Void: {i.void_reason}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2 font-mono text-slate-500 whitespace-nowrap">
+                    <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ks-faint)] whitespace-nowrap">
                       {i.inspected_at}
                     </td>
                     {canInspect && (
-                      <td className="px-3 py-2 text-right whitespace-nowrap">
-                        {!i.is_voided && (
+                      <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                        {!i.is_voided ? (
                           <div className="inline-flex gap-1.5">
                             {i.review_status === 'NEEDS_REVIEW' && (
                               <button
+                                type="button"
                                 onClick={() => handleConfirmSuspicious(i.inspection_id)}
-                                className="px-2 py-0.5 text-[11px] bg-orange-100 text-orange-900 border border-orange-300 rounded"
+                                className="ks-btn ks-btn--warn ks-btn--sm h-7 px-2.5 text-[11px]"
                               >
                                 Confirm
                               </button>
                             )}
                             {i.locked_by_containment_id ? (
-                              <span
-                                title={`Locked by active containment ${i.locked_by_containment_id}`}
-                                className="text-[11px] text-red-700 font-mono"
-                              >
-                                Trigger Locked
-                              </span>
+                              <span className="ks-badge ks-badge--bad text-[10.5px]">Trigger Locked</span>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => setVoidTarget(i.inspection_id)}
-                                className="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-300 rounded"
+                                className="ks-pill h-7 px-2.5 text-[11px]"
                               >
                                 Void
                               </button>
                             )}
                           </div>
-                        )}
-                        {i.is_voided && (
+                        ) : (
                           <button
+                            type="button"
                             onClick={() => setCorrectsId(i.inspection_id)}
-                            className="px-2 py-0.5 text-[11px] bg-blue-50 text-blue-700 border border-blue-200 rounded"
+                            className="ks-btn ks-btn--soft ks-btn--sm h-7 px-2.5 text-[11px]"
                           >
                             Enter Correction
                           </button>
@@ -484,24 +471,18 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
               </tbody>
             </table>
           </div>
-        </div>
+        </Land>
       )}
 
-      {/* Void Modal */}
       {voidTarget && (
-        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
-          <form
-            onSubmit={handleVoid}
-            className="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4"
-          >
-            <h3 className="text-base font-semibold text-slate-900">
-              Void Inspection {voidTarget}
-            </h3>
-            <p className="text-xs text-slate-600">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleVoid} className="ks-card w-full max-w-md space-y-4">
+            <h3 className="text-base font-semibold text-[var(--ks-ink)]">Void Inspection {voidTarget}</h3>
+            <p className="text-xs text-[var(--ks-muted)]">
               Voiding preserves the original record permanently in audit history. A mandatory reason is required.
             </p>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">
                 Mandatory Void Reason
               </label>
               <textarea
@@ -511,21 +492,17 @@ export const InspectionDeskPage: React.FC<{ user: User; initialLotId?: string }>
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}
                 placeholder="e.g. Decimal entry typo: entered 250.04 instead of 25.004"
-                className="w-full px-3 py-2 border border-slate-300 rounded text-sm"
+                className="ks-input"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setVoidTarget(null)}
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded text-slate-700"
-              >
+              <button type="button" onClick={() => setVoidTarget(null)} className="ks-btn ks-btn--ghost ks-btn--sm">
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting || voidReason.trim().length < 3}
-                className="px-3 py-1.5 text-xs bg-red-600 text-white rounded hover:bg-red-700 disabled:bg-slate-400"
+                className="ks-btn ks-btn--danger ks-btn--sm"
               >
                 Confirm Void
               </button>

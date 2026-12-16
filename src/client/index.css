@@ -4,6 +4,328 @@
 
 @layer base {
   body {
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: "Geist", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+@layer components {
+  .ks-root {
+    --ks-accent: #1d62de;
+    --ks-page: #eaeef3;
+    --ks-panel: #f2f5f8;
+    --ks-card: #fbfcfd;
+    --ks-well: #eef2f6;
+    --ks-well2: #e5eaf1;
+    --ks-hair: #e0e5ec;
+    --ks-hair2: #cdd4de;
+    --ks-ink: #101827;
+    --ks-muted: #566377;
+    --ks-faint: #677388;
+    --ks-brand: var(--ks-accent);
+    --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 76%, #000);
+    --ks-on-brand: #ffffff;
+    --ks-s2: #d4932c;
+    --ks-s3: #d4486f;
+    --ks-other: #97a2b4;
+    --ks-good: #1f8a4c;
+    --ks-good-bg: #e2f3e8;
+    --ks-warn: #b56f0b;
+    --ks-warn-bg: #fbefd9;
+    --ks-bad: #c9372c;
+    --ks-bad-bg: #fbe6e3;
+    --ks-info: #6a45d4;
+    --ks-info-bg: #ece7fb;
+    --ks-shadow: 0 1px 2px rgba(16, 24, 39, 0.04), 0 12px 32px -16px rgba(16, 24, 39, 0.14);
+    --ks-shadow-lg: 0 2px 4px rgba(16, 24, 39, 0.05), 0 24px 60px -20px rgba(16, 24, 39, 0.25);
+    --ks-soft: color-mix(in oklab, var(--ks-brand) 12%, var(--ks-card));
+    --ks-soft2: color-mix(in oklab, var(--ks-brand) 20%, var(--ks-card));
+    color-scheme: light;
+    background: var(--ks-page);
+    color: var(--ks-ink);
+  }
+
+  .ks-root.ks-dark {
+    --ks-page: #0b1017;
+    --ks-panel: #10161f;
+    --ks-card: #151c27;
+    --ks-well: #1b2331;
+    --ks-well2: #232c3c;
+    --ks-hair: #252f40;
+    --ks-hair2: #334057;
+    --ks-ink: #edf1f7;
+    --ks-muted: #a0abbd;
+    --ks-faint: #8590a3;
+    --ks-brand: color-mix(in oklab, var(--ks-accent) 84%, #fff);
+    --ks-brand-ink: color-mix(in oklab, var(--ks-accent) 42%, #fff);
+    --ks-s2: #c4861f;
+    --ks-s3: #e66d8f;
+    --ks-other: #5a667c;
+    --ks-good: #3fb66d;
+    --ks-good-bg: rgba(63, 182, 109, 0.14);
+    --ks-warn: #e0a040;
+    --ks-warn-bg: rgba(224, 160, 64, 0.14);
+    --ks-bad: #ef6b61;
+    --ks-bad-bg: rgba(239, 107, 97, 0.14);
+    --ks-info: #a08cf2;
+    --ks-info-bg: rgba(160, 140, 242, 0.14);
+    --ks-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+    --ks-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+    --ks-soft: color-mix(in oklab, var(--ks-brand) 14%, var(--ks-card));
+    --ks-soft2: color-mix(in oklab, var(--ks-brand) 22%, var(--ks-card));
+    color-scheme: dark;
+  }
+
+  .ks-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ks-card {
+    position: relative;
+    min-width: 0;
+    background: var(--ks-card);
+    border-radius: var(--ks-r, 22px);
+    padding: var(--ks-pad, 20px);
+    box-shadow: var(--ks-shadow);
+    border: 1px solid transparent;
+    transition: padding 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ks-dark .ks-card {
+    border-color: var(--ks-hair);
+  }
+
+  .ks-well {
+    background: var(--ks-well);
+    border-radius: 14px;
+  }
+
+  .ks-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--ks-hair);
+    border-radius: 999px;
+    background: var(--ks-card);
+    color: var(--ks-muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ks-pill:hover {
+    color: var(--ks-ink);
+    border-color: var(--ks-hair2);
+  }
+  .ks-pill:active {
+    transform: scale(0.96);
+  }
+
+  .ks-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s, color 0.18s, border-color 0.18s;
+  }
+  .ks-btn:active {
+    transform: scale(0.97);
+  }
+  .ks-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .ks-btn--primary {
+    background: var(--ks-brand);
+    color: var(--ks-on-brand);
+    box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--ks-brand) 80%, transparent);
+  }
+  .ks-btn--primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ks-brand) 88%, var(--ks-ink));
+  }
+  .ks-btn--good {
+    background: var(--ks-good);
+    color: #ffffff;
+  }
+  .ks-btn--good:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+  .ks-btn--warn {
+    background: var(--ks-warn);
+    color: #ffffff;
+  }
+  .ks-btn--danger {
+    background: var(--ks-bad);
+    color: #ffffff;
+  }
+  .ks-btn--soft {
+    background: var(--ks-soft);
+    color: var(--ks-brand-ink);
+  }
+  .ks-btn--soft:hover:not(:disabled) {
+    background: var(--ks-soft2);
+  }
+  .ks-btn--ghost {
+    background: var(--ks-card);
+    border-color: var(--ks-hair2);
+    color: var(--ks-ink);
+  }
+  .ks-btn--ghost:hover:not(:disabled) {
+    background: var(--ks-well);
+  }
+  .ks-btn--sm {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .ks-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--ks-muted);
+    transition: background 0.18s, color 0.18s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ks-icon:hover {
+    background: var(--ks-well);
+    color: var(--ks-ink);
+  }
+
+  .ks-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .ks-badge--good {
+    background: var(--ks-good-bg);
+    color: var(--ks-good);
+  }
+  .ks-badge--bad {
+    background: var(--ks-bad-bg);
+    color: var(--ks-bad);
+  }
+  .ks-badge--warn {
+    background: var(--ks-warn-bg);
+    color: var(--ks-warn);
+  }
+  .ks-badge--info {
+    background: var(--ks-info-bg);
+    color: var(--ks-info);
+  }
+  .ks-badge--quiet {
+    background: var(--ks-well);
+    color: var(--ks-muted);
+  }
+  .ks-badge--allow {
+    background: var(--ks-good);
+    color: #ffffff;
+  }
+  .ks-badge--deny {
+    background: var(--ks-bad);
+    color: #ffffff;
+  }
+
+  .ks-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ks-good);
+  }
+  .ks-live i {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ks-good);
+  }
+  .ks-live i::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ks-good);
+    animation: ks-pulse 1.8s ease-out infinite;
+  }
+  @keyframes ks-pulse {
+    0% {
+      transform: scale(0.5);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  .ks-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--ks-hair2);
+    border-radius: 10px;
+    background: var(--ks-card);
+    color: var(--ks-ink);
+    font: inherit;
+    font-size: 13.5px;
+  }
+  .ks-input:focus {
+    outline: none;
+    border-color: var(--ks-brand);
+    box-shadow: 0 0 0 3px var(--ks-soft2);
+  }
+
+  .ks-hero {
+    color: #f3f6fb;
+    background:
+      radial-gradient(120% 100% at 100% 0%, color-mix(in oklab, var(--ks-accent) 60%, transparent), transparent 62%),
+      linear-gradient(145deg, color-mix(in oklab, var(--ks-accent) 52%, #061021), color-mix(in oklab, var(--ks-accent) 20%, #03070f));
+  }
+
+  .ks-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ks-hair2) transparent;
+  }
+
+  .ks-drain {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--ks-brand);
+    transform-origin: left;
+    animation: ks-drain 4.5s linear forwards;
+  }
+  @keyframes ks-drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+}
+
+.ks-root.ks-compact {
+  --ks-pad: 14px;
+  --ks-r: 16px;
 }

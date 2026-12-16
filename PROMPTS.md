@@ -32,3 +32,13 @@ Result & Corrections During Implementation:
 - Caught two TypeScript compiler issues on the first `tsc` pass (`parseBody` Zod schema generic variance with `.default(0)` and untyped `status` field on `enrichContainmentEvent`) and corrected both immediately.
 - Added a monotonic millisecond timestamp guard in `triggerContainmentInTx` and `createInspection` after recognizing that sub-millisecond sequential SQLite transactions during fast automated tests could produce identical ISO timestamps and break strict `<` comparisons in the 40/60 pre-release policy.
 - Fixed a string literal typo (`'FAILED_FINAL_INSCTION'` → `'FAILED_FINAL_INSPECTION'`) inside `evaluateQuarantineTriggersInTx` before running tests.
+
+---
+
+## Prompt 3 — UI Enhancement with Kestrel Design System (2026-12-16)
+
+Summary of user prompt:
+- Requested upgrading the frontend UI using the Kestrel dashboard aesthetic (`motion/react` + `lucide-react`, `/components/ui` primitives, collapsible sidebar rail with spring active pill, light/dark theme switcher, accent color selector, compact density toggle, hairline-split animated KPI strip with `CountUp`, soft elevated cards, progress meters, rings, and crisp industrial polish) while preserving all real manufacturing Quality Desk workflows.
+
+Result:
+- Installed `motion`, configured `@/` alias in `vite.config.ts` and `tsconfig.json`, added Kestrel CSS tokens (light + dark mode) to `src/client/index.css`, created `src/client/components/ui/kestrel-primitives.tsx`, and upgraded `App.tsx` and all 8 Quality Desk screens while preserving 100% real backend integration.

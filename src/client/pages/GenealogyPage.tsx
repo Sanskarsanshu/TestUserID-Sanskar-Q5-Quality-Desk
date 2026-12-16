@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, GitBranch } from 'lucide-react';
 import { apiFetch } from '../api';
 import { StatusBadge } from '../components/StatusBadge';
+import { CardHead, Land, PageHead } from '@/components/ui/kestrel-primitives';
 
 interface LotNode {
   lot: {
@@ -76,25 +77,27 @@ interface GenealogyData {
 const TreeNodeView: React.FC<{ node: LotNode; depth?: number }> = ({ node, depth = 0 }) => {
   const { lot, releases, children } = node;
   return (
-    <div className={depth > 0 ? 'ml-6 pl-4 border-l-2 border-slate-300 mt-3' : ''}>
-      <div className="bg-slate-50 border border-slate-200 rounded-md p-3 flex flex-wrap items-center justify-between gap-2">
+    <div className={depth > 0 ? 'ml-6 pl-4 border-l-2 border-[var(--ks-hair2)] mt-3' : ''}>
+      <div className="ks-well p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono font-bold text-sm text-slate-900">{lot.lot_id}</span>
+            <span className="font-mono font-semibold text-sm text-[var(--ks-ink)]">{lot.lot_id}</span>
             <StatusBadge value={lot.status} />
-            <span className="text-xs font-mono text-slate-600">Bucket: {lot.inventory_bucket}</span>
-            <span className="text-xs font-mono text-slate-500">Rework: {lot.rework_cycle_count}/2</span>
+            <span className="ks-badge ks-badge--quiet font-mono">{lot.inventory_bucket}</span>
+            <span className="text-xs font-mono text-[var(--ks-muted)]">
+              Rework {lot.rework_cycle_count}/2
+            </span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
-            Original: <strong className="font-mono">{lot.original_quantity}</strong> | Currently Holding:{' '}
-            <strong className="font-mono text-slate-900">{lot.available_quantity}</strong> | Created:{' '}
-            <span className="font-mono">{lot.created_at}</span>
+          <div className="text-xs text-[var(--ks-muted)] mt-1">
+            Original: <strong className="font-mono text-[var(--ks-ink)]">{lot.original_quantity}</strong> ·
+            Holding: <strong className="font-mono text-[var(--ks-ink)]">{lot.available_quantity}</strong> ·
+            Created: <span className="font-mono">{lot.created_at}</span>
           </div>
         </div>
         {releases.length > 0 && (
-          <div className="text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded font-mono">
-            Released: {releases[0].release_id} by {releases[0].approved_by_name}
-          </div>
+          <span className="ks-badge ks-badge--good font-mono">
+            {releases[0].release_id} · {releases[0].approved_by_name}
+          </span>
         )}
       </div>
       {children.map((child) => (
@@ -129,162 +132,174 @@ export const GenealogyPage: React.FC<{ initialLotId?: string }> = ({ initialLotI
   }, [selectedLotId]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-900">Lot Genealogy &amp; Quantity Conservation</h2>
-          <p className="text-xs text-slate-500">
-            Parent-child lineage tree, immutable movement ledger, rework cycles, releases, and conservation proof.
-          </p>
-        </div>
-        <select
-          value={selectedLotId}
-          onChange={(e) => setSelectedLotId(e.target.value)}
-          className="px-3 py-1.5 border border-slate-300 rounded text-sm font-mono bg-white"
-        >
-          {lots.map((l) => (
-            <option key={l.lot_id} value={l.lot_id}>
-              {l.lot_id} (root: {l.root_lot_id})
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="space-y-4">
+      <PageHead
+        title="Lot genealogy & conservation"
+        sub="Full parent-child tree, root conservation proof, immutable inventory ledger, rework cycles, and release history."
+        tools={
+          <select
+            value={selectedLotId}
+            onChange={(e) => setSelectedLotId(e.target.value)}
+            className="ks-input w-auto font-mono"
+          >
+            {lots.map((l) => (
+              <option key={l.lot_id} value={l.lot_id}>
+                {l.lot_id} (root: {l.root_lot_id})
+              </option>
+            ))}
+          </select>
+        }
+      />
 
-      {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>}
+      {error && (
+        <div className="rounded-[14px] bg-[var(--ks-bad-bg)] p-4 text-sm text-[var(--ks-bad)]">
+          {error}
+        </div>
+      )}
 
       {data && (
         <>
-          {/* Quantity Conservation Proof */}
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2
-                  className={`w-5 h-5 ${data.inventory.conserved ? 'text-emerald-600' : 'text-red-600'}`}
-                />
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Quantity Conservation — Root {data.root_lot_id}
-                </h3>
-              </div>
-              <span className="font-mono text-xs px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
-                Accounted {data.inventory.total_accounted} / Original {data.inventory.original_quantity} (
-                {data.inventory.conserved ? 'CONSERVED' : 'MISMATCH'})
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-xs">
+          <Land i={1} className="ks-card">
+            <CardHead
+              title={
+                <>
+                  <CheckCircle2
+                    size={18}
+                    className={data.inventory.conserved ? 'text-[var(--ks-good)]' : 'text-[var(--ks-bad)]'}
+                  />
+                  Quantity conservation — {data.root_lot_id}
+                </>
+              }
+              tools={
+                <span className="ks-badge ks-badge--good font-mono">
+                  {data.inventory.total_accounted} / {data.inventory.original_quantity}{' '}
+                  {data.inventory.conserved ? 'CONSERVED' : 'MISMATCH'}
+                </span>
+              }
+            />
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] bg-[var(--ks-hair)] sm:grid-cols-6">
               {Object.entries(data.inventory.buckets).map(([bucket, qty]) => (
-                <div key={bucket} className="p-2 bg-slate-50 border border-slate-200 rounded">
-                  <div className="text-[10px] font-semibold text-slate-500">{bucket}</div>
-                  <div className="font-mono text-lg font-bold text-slate-900 mt-0.5">{qty}</div>
+                <div key={bucket} className="bg-[var(--ks-card)] p-3 text-center">
+                  <div className="text-[10.5px] font-semibold uppercase text-[var(--ks-muted)]">
+                    {bucket}
+                  </div>
+                  <div className="ks-num font-mono text-xl font-semibold text-[var(--ks-ink)] mt-0.5">
+                    {qty}
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
+          </Land>
 
-          {/* Visual Parent-Child Tree */}
-          <div className="bg-white rounded-lg border border-slate-200 p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <GitBranch className="w-4 h-4 text-slate-700" />
-              <h3 className="text-sm font-semibold text-slate-900">Parent-Child Lot Tree</h3>
-            </div>
+          <Land i={2} className="ks-card">
+            <CardHead
+              title={
+                <>
+                  <GitBranch size={17} className="text-[var(--ks-brand)]" />
+                  Parent-child lot tree
+                </>
+              }
+            />
             <TreeNodeView node={data.tree} />
-          </div>
+          </Land>
 
-          {/* Movement Ledger & Rework */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-700">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Land i={3} className="ks-card overflow-hidden p-0">
+              <div className="px-5 py-3.5 border-b border-[var(--ks-hair)] text-sm font-semibold text-[var(--ks-ink)]">
                 Inventory Movement Ledger ({data.movements.length})
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                    <tr>
-                      <th className="px-3 py-2">From &rarr; To</th>
-                      <th className="px-3 py-2">Qty</th>
-                      <th className="px-3 py-2">Type</th>
-                      <th className="px-3 py-2">Actor</th>
+                <table className="ks-num w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--ks-hair2)] text-[var(--ks-muted)]">
+                      <th className="px-4 py-2.5 font-semibold">From &rarr; To</th>
+                      <th className="px-4 py-2.5 font-semibold">Qty</th>
+                      <th className="px-4 py-2.5 font-semibold">Type</th>
+                      <th className="px-4 py-2.5 font-semibold">Actor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--ks-hair)]">
                     {data.movements.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="px-3 py-4 text-center text-slate-500">
+                        <td colSpan={4} className="px-4 py-6 text-center text-[var(--ks-muted)]">
                           No inventory movements recorded yet.
                         </td>
                       </tr>
                     ) : (
                       data.movements.map((m) => (
                         <tr key={m.movement_id}>
-                          <td className="px-3 py-2 font-mono">
+                          <td className="px-4 py-2.5 font-mono text-[var(--ks-ink)]">
                             {m.from_lot_id ?? 'ORIGIN'} &rarr; {m.to_lot_id}
                           </td>
-                          <td className="px-3 py-2 font-mono font-bold">{m.quantity}</td>
-                          <td className="px-3 py-2 font-mono text-[11px]">{m.movement_type}</td>
-                          <td className="px-3 py-2">{m.actor_name ?? 'SYSTEM'}</td>
+                          <td className="px-4 py-2.5 font-mono font-bold text-[var(--ks-ink)]">{m.quantity}</td>
+                          <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--ks-muted)]">
+                            {m.movement_type}
+                          </td>
+                          <td className="px-4 py-2.5 text-[var(--ks-muted)]">{m.actor_name ?? 'SYSTEM'}</td>
                         </tr>
                       ))
                     )}
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Land>
 
-            <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-700">
-                Rework, Release &amp; Dispatch History
-              </div>
-              <div className="p-3 space-y-3 text-xs">
-                <div>
-                  <div className="font-semibold text-slate-700 mb-1">
+            <Land i={4} className="ks-card space-y-4">
+              <CardHead title="Rework, releases & dispatch log" />
+              <div className="space-y-3 text-xs">
+                <div className="ks-well p-3">
+                  <div className="font-semibold text-[var(--ks-ink)] mb-1.5">
                     Rework Cycles ({data.rework_history.length})
                   </div>
                   {data.rework_history.length === 0 ? (
-                    <div className="text-slate-400">None</div>
+                    <div className="text-[var(--ks-faint)]">None</div>
                   ) : (
                     data.rework_history.map((r) => (
-                      <div key={r.cycle_id} className="py-1 border-b border-slate-100 flex justify-between">
-                        <span className="font-mono">
-                          {r.lot_id} — Cycle {r.cycle_number}/2 ({r.quantity} pcs)
+                      <div key={r.cycle_id} className="py-1 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[var(--ks-ink)]">
+                          {r.lot_id} · Cycle {r.cycle_number}/2 ({r.quantity} pcs)
                         </span>
                         <StatusBadge value={r.status} />
                       </div>
                     ))
                   )}
                 </div>
-                <div>
-                  <div className="font-semibold text-slate-700 mb-1">
-                    Release Approvals ({data.releases.length})
+
+                <div className="ks-well p-3">
+                  <div className="font-semibold text-[var(--ks-ink)] mb-1.5">
+                    Quality Head Releases ({data.releases.length})
                   </div>
                   {data.releases.length === 0 ? (
-                    <div className="text-slate-400">None</div>
+                    <div className="text-[var(--ks-faint)]">None</div>
                   ) : (
                     data.releases.map((r) => (
-                      <div key={r.release_id} className="py-1 border-b border-slate-100 flex justify-between">
-                        <span className="font-mono">
-                          {r.lot_id} ({r.released_quantity} pcs) — {r.release_type}
+                      <div key={r.release_id} className="py-1 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[var(--ks-ink)]">
+                          {r.lot_id} ({r.released_quantity} pcs)
                         </span>
-                        <span className="text-emerald-700 font-medium">{r.approved_by_name}</span>
+                        <span className="font-semibold text-[var(--ks-good)]">{r.approved_by_name}</span>
                       </div>
                     ))
                   )}
                 </div>
-                <div>
-                  <div className="font-semibold text-slate-700 mb-1">
+
+                <div className="ks-well p-3">
+                  <div className="font-semibold text-[var(--ks-ink)] mb-1.5">
                     Recent Dispatch Checks ({data.dispatches.length})
                   </div>
                   {data.dispatches.length === 0 ? (
-                    <div className="text-slate-400">None</div>
+                    <div className="text-[var(--ks-faint)]">None</div>
                   ) : (
                     data.dispatches.slice(0, 5).map((d) => (
-                      <div key={d.dispatch_id} className="py-1 border-b border-slate-100 flex justify-between gap-2">
-                        <span className="font-mono">{d.lot_id}</span>
+                      <div key={d.dispatch_id} className="py-1 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[var(--ks-ink)]">{d.lot_id}</span>
                         <StatusBadge value={d.decision} />
                       </div>
                     ))
                   )}
                 </div>
               </div>
-            </div>
+            </Land>
           </div>
         </>
       )}

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { GitBranch, Plus, RefreshCw, Scissors, Search, CheckCircle, Wrench } from 'lucide-react';
+import { CheckCircle, GitBranch, Plus, RefreshCw, Scissors, Search, Wrench } from 'lucide-react';
 import { apiFetch, User } from '../api';
 import { StatusBadge } from '../components/StatusBadge';
+import { Land, PageHead } from '@/components/ui/kestrel-primitives';
 
 interface LotListItem {
   lot_id: string;
@@ -32,19 +33,16 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Split modal state
   const [splitTarget, setSplitTarget] = useState<LotListItem | null>(null);
   const [goodQty, setGoodQty] = useState('0');
   const [reworkQty, setReworkQty] = useState('0');
   const [scrapQty, setScrapQty] = useState('0');
   const [splitNotes, setSplitNotes] = useState('');
 
-  // Rework modal state
   const [reworkTarget, setReworkTarget] = useState<LotListItem | null>(null);
   const [reworkMeasurement, setReworkMeasurement] = useState('');
   const [reworkNotes, setReworkNotes] = useState('');
 
-  // Create lot modal state
   const [showCreate, setShowCreate] = useState(false);
   const [newLotId, setNewLotId] = useState('');
   const [newPart, setNewPart] = useState('PN-20417');
@@ -92,7 +90,7 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
       );
       setMessage({
         type: 'ok',
-        text: `Split ${splitTarget.lot_id} successfully -> created ${res.children.map((c) => c.lot_id).join(', ')}`,
+        text: `Split ${splitTarget.lot_id} -> created ${res.children.map((c) => c.lot_id).join(', ')}`,
       });
       setSplitTarget(null);
       setGoodQty('0');
@@ -147,7 +145,10 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
           notes: `Standard Quality Head release approved by ${user.display_name}`,
         }),
       });
-      setMessage({ type: 'ok', text: `Lot ${lot.lot_id} (${lot.available_quantity} parts) explicitly released and packed.` });
+      setMessage({
+        type: 'ok',
+        text: `Lot ${lot.lot_id} (${lot.available_quantity} parts) explicitly released and packed.`,
+      });
       await loadLots();
     } catch (err) {
       setMessage({ type: 'err', text: err instanceof Error ? err.message : 'Release failed' });
@@ -188,60 +189,55 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-900">Lot Management &amp; Rework Control</h2>
-          <p className="text-xs text-slate-500">
-            Track parent-child lots, available quantities, rework cycle limits (max 2), and release status.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {canCreateLot && (
-            <button
-              onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800"
-            >
-              <Plus className="w-3.5 h-3.5" /> New Production Lot
+      <PageHead
+        title="Lots & rework control"
+        sub="Atomic parent-child lot splitting, available balances, rework cycle enforcement (max 2), and Quality Head releases."
+        tools={
+          <>
+            {canCreateLot && (
+              <button
+                type="button"
+                onClick={() => setShowCreate(true)}
+                className="ks-btn ks-btn--primary ks-btn--sm"
+              >
+                <Plus size={14} /> New lot
+              </button>
+            )}
+            <button type="button" onClick={loadLots} className="ks-btn ks-btn--ghost ks-btn--sm">
+              <RefreshCw size={14} /> Refresh
             </button>
-          )}
-          <button
-            onClick={loadLots}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {message && (
         <div
-          className={`p-3 rounded border text-sm ${
+          className={`rounded-[14px] px-4 py-3 text-sm font-medium ${
             message.type === 'ok'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-red-50 border-red-200 text-red-700'
+              ? 'bg-[var(--ks-good-bg)] text-[var(--ks-good)]'
+              : 'bg-[var(--ks-bad-bg)] text-[var(--ks-bad)]'
           }`}
         >
           {message.text}
         </div>
       )}
 
-      {/* Search & Filters */}
-      <div className="bg-white p-3 rounded-lg border border-slate-200 flex flex-wrap gap-3 items-center">
+      <Land i={1} className="ks-card flex flex-wrap items-center gap-3 py-3.5">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--ks-faint)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadLots()}
             placeholder="Search Lot ID, Part Number, or Machine..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="ks-input pl-10"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded bg-white"
+          className="ks-input w-auto min-w-[180px]"
         >
           <option value="">All Statuses</option>
           <option value="IN_PRODUCTION">IN_PRODUCTION</option>
@@ -252,125 +248,129 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
           <option value="SCRAPPED">SCRAPPED</option>
           <option value="SPLIT_COMPLETE">SPLIT_COMPLETE</option>
         </select>
-        <button
-          onClick={loadLots}
-          className="px-3 py-1.5 text-xs font-medium bg-slate-800 text-white rounded hover:bg-slate-700"
-        >
+        <button type="button" onClick={loadLots} className="ks-btn ks-btn--soft ks-btn--sm">
           Search
         </button>
-      </div>
+      </Land>
 
-      {/* Lots Table */}
-      <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
-            <tr>
-              <th className="px-3 py-2.5">Lot ID</th>
-              <th className="px-3 py-2.5">Part / Machine</th>
-              <th className="px-3 py-2.5">Qty (Avail / Orig)</th>
-              <th className="px-3 py-2.5">Bucket / Status</th>
-              <th className="px-3 py-2.5">Parent</th>
-              <th className="px-3 py-2.5">Rework</th>
-              <th className="px-3 py-2.5">Release</th>
-              <th className="px-3 py-2.5 text-right">Actions</th>
+      <Land i={2} className="ks-card overflow-x-auto p-0">
+        <table className="ks-num w-full text-left text-xs">
+          <thead>
+            <tr className="border-b border-[var(--ks-hair2)] text-[var(--ks-muted)]">
+              <th className="px-4 py-3 font-semibold">Lot ID</th>
+              <th className="px-4 py-3 font-semibold">Part / Machine</th>
+              <th className="px-4 py-3 font-semibold">Qty (Avail / Orig)</th>
+              <th className="px-4 py-3 font-semibold">Status &amp; Bucket</th>
+              <th className="px-4 py-3 font-semibold">Parent</th>
+              <th className="px-4 py-3 font-semibold">Rework</th>
+              <th className="px-4 py-3 font-semibold">Release</th>
+              <th className="px-4 py-3 font-semibold text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--ks-hair)]">
             {loading ? (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={8} className="px-4 py-8 text-center text-[var(--ks-muted)]">
                   Loading lots...
                 </td>
               </tr>
             ) : lots.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={8} className="px-4 py-8 text-center text-[var(--ks-muted)]">
                   No lots match current filter.
                 </td>
               </tr>
             ) : (
               lots.map((l) => (
-                <tr key={l.lot_id} className="hover:bg-slate-50">
-                  <td className="px-3 py-2.5 font-mono font-semibold text-slate-900">{l.lot_id}</td>
-                  <td className="px-3 py-2.5">
-                    <div className="font-mono font-medium text-slate-800">{l.part_number}</div>
-                    <div className="text-[11px] text-slate-500">
-                      Machine {l.machine_id}
-                    </div>
+                <tr key={l.lot_id} className="hover:bg-[var(--ks-well)]/70 transition-colors">
+                  <td className="px-4 py-3 font-mono font-semibold text-[var(--ks-ink)]">{l.lot_id}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-mono font-semibold text-[var(--ks-ink)]">{l.part_number}</div>
+                    <div className="text-[11px] text-[var(--ks-muted)]">Machine {l.machine_id}</div>
                   </td>
-                  <td className="px-3 py-2.5 font-mono">
-                    <strong className="text-slate-900">{l.available_quantity}</strong> / {l.original_quantity}
+                  <td className="px-4 py-3 font-mono">
+                    <strong className="text-[var(--ks-ink)]">{l.available_quantity}</strong>{' '}
+                    <span className="text-[var(--ks-muted)]">/ {l.original_quantity}</span>
                   </td>
-                  <td className="px-3 py-2.5">
-                    <div className="flex flex-col gap-1 items-start">
+                  <td className="px-4 py-3">
+                    <div className="flex flex-col items-start gap-1">
                       <StatusBadge value={l.status} />
-                      <span className="text-[10px] font-mono text-slate-500">Bucket: {l.inventory_bucket}</span>
+                      <span className="font-mono text-[10.5px] text-[var(--ks-faint)]">
+                        {l.inventory_bucket}
+                      </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-slate-600">{l.parent_lot_id ?? 'ROOT'}</td>
-                  <td className="px-3 py-2.5 font-mono">
+                  <td className="px-4 py-3 font-mono text-[var(--ks-muted)]">
+                    {l.parent_lot_id ?? 'ROOT'}
+                  </td>
+                  <td className="px-4 py-3 font-mono">
                     <span
                       className={
                         l.rework_cycle_count >= 2
-                          ? 'text-red-700 font-semibold'
+                          ? 'font-semibold text-[var(--ks-bad)]'
                           : l.rework_cycle_count === 1
-                          ? 'text-amber-700 font-semibold'
-                          : 'text-slate-500'
+                          ? 'font-semibold text-[var(--ks-warn)]'
+                          : 'text-[var(--ks-muted)]'
                       }
                     >
                       {l.rework_cycle_count} / 2
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 font-mono text-[11px]">
+                  <td className="px-4 py-3 font-mono text-[11px]">
                     {l.active_release_id ? (
-                      <span className="text-emerald-700 font-semibold">{l.active_release_id}</span>
+                      <span className="font-semibold text-[var(--ks-good)]">{l.active_release_id}</span>
                     ) : (
-                      <span className="text-slate-400">Unreleased</span>
+                      <span className="text-[var(--ks-faint)]">Unreleased</span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
                       <button
+                        type="button"
                         onClick={() => onNavigate('inspection', l.lot_id)}
-                        className="px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 rounded border border-slate-300"
+                        className="ks-pill h-7 px-2.5 text-[11.5px]"
                       >
                         Inspect
                       </button>
                       <button
+                        type="button"
                         onClick={() => onNavigate('genealogy', l.lot_id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 rounded border border-slate-300"
+                        className="ks-pill h-7 px-2.5 text-[11.5px]"
                       >
-                        <GitBranch className="w-3 h-3" /> Tree
+                        <GitBranch size={12} /> Tree
                       </button>
                       {canSplit &&
                         l.available_quantity > 0 &&
                         !['QUARANTINED', 'SCRAPPED', 'RELEASED'].includes(l.status) && (
                           <button
+                            type="button"
                             onClick={() => {
                               setSplitTarget(l);
                               setGoodQty(String(l.available_quantity));
                               setReworkQty('0');
                               setScrapQty('0');
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-800 rounded border border-blue-300"
+                            className="ks-btn ks-btn--soft ks-btn--sm h-7 px-2.5 text-[11.5px]"
                           >
-                            <Scissors className="w-3 h-3" /> Split
+                            <Scissors size={12} /> Split
                           </button>
                         )}
                       {canSplit && l.status === 'IN_REWORK' && l.available_quantity > 0 && (
                         <button
+                          type="button"
                           onClick={() => setReworkTarget(l)}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-900 rounded border border-amber-300"
+                          className="ks-btn ks-btn--warn ks-btn--sm h-7 px-2.5 text-[11.5px]"
                         >
-                          <Wrench className="w-3 h-3" /> Reinspect
+                          <Wrench size={12} /> Reinspect
                         </button>
                       )}
                       {canRelease && l.status === 'VERIFIED_GOOD' && l.available_quantity > 0 && (
                         <button
+                          type="button"
                           onClick={() => handleStandardRelease(l)}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white rounded"
+                          className="ks-btn ks-btn--good ks-btn--sm h-7 px-2.5 text-[11.5px]"
                         >
-                          <CheckCircle className="w-3 h-3" /> Release
+                          <CheckCircle size={12} /> Release
                         </button>
                       )}
                     </div>
@@ -380,85 +380,74 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
             )}
           </tbody>
         </table>
-      </div>
+      </Land>
 
       {/* Split Modal */}
       {splitTarget && (
-        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
-          <form
-            onSubmit={handleSplitSubmit}
-            className="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4"
-          >
-            <div className="border-b border-slate-200 pb-2">
-              <h3 className="text-base font-semibold text-slate-900">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleSplitSubmit} className="ks-card w-full max-w-md space-y-4">
+            <div className="border-b border-[var(--ks-hair)] pb-3">
+              <h3 className="text-base font-semibold text-[var(--ks-ink)]">
                 Split Lot {splitTarget.lot_id}
               </h3>
-              <p className="text-xs text-slate-500">
-                Available: <strong>{splitTarget.available_quantity}</strong> parts | Current rework cycle:{' '}
+              <p className="text-xs text-[var(--ks-muted)] mt-0.5">
+                Available: <strong>{splitTarget.available_quantity}</strong> parts · Rework cycle:{' '}
                 <strong>{splitTarget.rework_cycle_count}/2</strong>
               </p>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Good Qty</label>
+                <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Good</label>
                 <input
                   type="number"
                   min={0}
                   max={splitTarget.available_quantity}
                   value={goodQty}
                   onChange={(e) => setGoodQty(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                  className="ks-input font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Rework Qty</label>
+                <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Rework</label>
                 <input
                   type="number"
                   min={0}
                   max={splitTarget.available_quantity}
                   value={reworkQty}
                   onChange={(e) => setReworkQty(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                  className="ks-input font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Scrap Qty</label>
+                <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Scrap</label>
                 <input
                   type="number"
                   min={0}
                   max={splitTarget.available_quantity}
                   value={scrapQty}
                   onChange={(e) => setScrapQty(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                  className="ks-input font-mono"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+              <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Notes</label>
               <input
                 type="text"
                 value={splitNotes}
                 onChange={(e) => setSplitNotes(e.target.value)}
                 placeholder="Optional operational split reason"
-                className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm"
+                className="ks-input"
               />
             </div>
-            <div className="text-xs text-slate-500">
-              Note: Splitting creates traceable child lots and preserves rework history. Child lots remain unreleased until approved by Quality Head.
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setSplitTarget(null)}
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded text-slate-700"
-              >
+            <p className="text-xs text-[var(--ks-faint)]">
+              Splitting is atomic, conserves quantity, preserves rework history, and requires Quality Head approval before dispatch.
+            </p>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setSplitTarget(null)} className="ks-btn ks-btn--ghost ks-btn--sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-3 py-1.5 text-xs bg-slate-900 text-white rounded hover:bg-slate-800 disabled:bg-slate-400"
-              >
+              <button type="submit" disabled={submitting} className="ks-btn ks-btn--primary ks-btn--sm">
                 {submitting ? 'Splitting...' : 'Confirm Atomic Split'}
               </button>
             </div>
@@ -468,24 +457,21 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
 
       {/* Rework Completion Modal */}
       {reworkTarget && (
-        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
-          <form
-            onSubmit={handleReworkComplete}
-            className="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4"
-          >
-            <div className="border-b border-slate-200 pb-2">
-              <h3 className="text-base font-semibold text-slate-900">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleReworkComplete} className="ks-card w-full max-w-md space-y-4">
+            <div className="border-b border-[var(--ks-hair)] pb-3">
+              <h3 className="text-base font-semibold text-[var(--ks-ink)]">
                 Rework Reinspection — {reworkTarget.lot_id}
               </h3>
-              <p className="text-xs text-slate-500">
-                Part: {reworkTarget.part_number} | Cycle <strong>{reworkTarget.rework_cycle_count} of 2</strong>
+              <p className="text-xs text-[var(--ks-muted)] mt-0.5">
+                {reworkTarget.part_number} · Cycle <strong>{reworkTarget.rework_cycle_count} of 2</strong>
                 {reworkTarget.rework_cycle_count >= 2 && (
-                  <span className="text-red-700 font-semibold"> (Final cycle — failure forces SCRAP)</span>
+                  <span className="text-[var(--ks-bad)] font-semibold"> (Final cycle — failure forces SCRAP)</span>
                 )}
               </p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">
                 Reinspection Measurement (mm)
               </label>
               <input
@@ -494,32 +480,24 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
                 value={reworkMeasurement}
                 onChange={(e) => setReworkMeasurement(e.target.value)}
                 placeholder="e.g. 25.002"
-                className="w-full px-3 py-2 border border-slate-300 rounded text-sm font-mono"
+                className="ks-input font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+              <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Notes</label>
               <input
                 type="text"
                 value={reworkNotes}
                 onChange={(e) => setReworkNotes(e.target.value)}
-                placeholder="Rework tooling / operator note"
-                className="w-full px-3 py-1.5 border border-slate-300 rounded text-sm"
+                placeholder="Tooling / rework note"
+                className="ks-input"
               />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setReworkTarget(null)}
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded text-slate-700"
-              >
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setReworkTarget(null)} className="ks-btn ks-btn--ghost ks-btn--sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-3 py-1.5 text-xs bg-amber-600 text-white rounded hover:bg-amber-700 disabled:bg-slate-400"
-              >
+              <button type="submit" disabled={submitting} className="ks-btn ks-btn--warn ks-btn--sm">
                 {submitting ? 'Submitting...' : 'Submit Reinspection'}
               </button>
             </div>
@@ -529,33 +507,26 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
 
       {/* Create Lot Modal */}
       {showCreate && (
-        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
-          <form
-            onSubmit={handleCreateLot}
-            className="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4"
-          >
-            <h3 className="text-base font-semibold text-slate-900 border-b border-slate-200 pb-2">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleCreateLot} className="ks-card w-full max-w-md space-y-4">
+            <h3 className="text-base font-semibold text-[var(--ks-ink)] border-b border-[var(--ks-hair)] pb-3">
               Create Production Lot
             </h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Lot ID</label>
+                <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Lot ID</label>
                 <input
                   type="text"
                   required
                   value={newLotId}
                   onChange={(e) => setNewLotId(e.target.value)}
                   placeholder="e.g. LOT-903"
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                  className="ks-input font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Part Number</label>
-                <select
-                  value={newPart}
-                  onChange={(e) => setNewPart(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-sm bg-white"
-                >
+                <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Part Number</label>
+                <select value={newPart} onChange={(e) => setNewPart(e.target.value)} className="ks-input">
                   <option value="PN-20417">PN-20417 — Hydraulic Valve Body Bore</option>
                   <option value="PN-20533">PN-20533 — Drive Shaft Pinion OD</option>
                   <option value="PN-20901">PN-20901 — Flange Housing Flatness</option>
@@ -563,41 +534,33 @@ export const LotsPage: React.FC<LotsPageProps> = ({ user, onNavigate }) => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Machine</label>
+                  <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Machine</label>
                   <input
                     type="text"
                     required
                     value={newMachine}
                     onChange={(e) => setNewMachine(e.target.value)}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                    className="ks-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Quantity</label>
+                  <label className="block text-xs font-medium text-[var(--ks-muted)] mb-1">Quantity</label>
                   <input
                     type="number"
                     required
                     min={1}
                     value={newQty}
                     onChange={(e) => setNewQty(e.target.value)}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono"
+                    className="ks-input font-mono"
                   />
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowCreate(false)}
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded text-slate-700"
-              >
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setShowCreate(false)} className="ks-btn ks-btn--ghost ks-btn--sm">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-3 py-1.5 text-xs bg-slate-900 text-white rounded hover:bg-slate-800"
-              >
+              <button type="submit" disabled={submitting} className="ks-btn ks-btn--primary ks-btn--sm">
                 Create Lot
               </button>
             </div>
