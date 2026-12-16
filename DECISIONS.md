@@ -61,7 +61,7 @@
 
 ---
 
-## 3. Where AI-Generated Suggestions Were Incorrect & How They Were Corrected
+## 3. Where the AI Was Wrong and How I Caught It
 
 1. **Sub-millisecond Timestamp Collision in 40/60 Pre-Release Comparisons**
    - *Issue*: Initial containment trigger code used raw `new Date().toISOString()` when evaluating `release.approved_at < containment.triggered_at`. In rapid sequential execution (such as automated tests or fast API calls), a pre-containment release and a subsequent containment trigger could fall within the same wall-clock millisecond, causing strict `<` to falsely deny a legitimately pre-released lot.
