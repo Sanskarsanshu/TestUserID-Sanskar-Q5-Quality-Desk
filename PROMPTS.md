@@ -114,3 +114,14 @@ A complete, chronological, unedited-intent record of every AI prompt actually us
 
 - **Action Taken:**
   - Upgraded `PROMPTS.md` with a chronological summary table, exact timestamps, preserved prompt intent and verbatim short prompts, documented tool/compiler failures and exact fixes, and commit-hash traceability.
+
+---
+
+## Prompt 7 — Capture Live Application Screenshots & Update GitHub README
+- **Timestamp:** `2026-12-16T15:15:07+05:30`
+- **Phase:** Visual Documentation & GitHub Polish
+- **User Prompt (Verbatim):**
+  > `update the github and also add some images of the screen in the github read me`
+
+- **Action Taken:**
+  - Captured 8 real high-DPI (`1440×900 @ 1.5x`) screenshots directly from the live running server on `http://localhost:8080` via headless Chrome DevTools Protocol (`docs/screenshots/01-login.png` through `08-dashboard-dark.png`), visually verified every screenshot, embedded all 8 screenshots in `README.md`, committed, and pushed to `origin/main`.

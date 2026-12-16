@@ -4,6 +4,40 @@ A production-minded **Quality Inspection & Scrap Containment Desk** built for pr
 
 ---
 
+## Application Screenshots
+
+### Realtime Quality Overview (Light & Dark Themes)
+
+![Realtime Quality Overview — Light Mode](./docs/screenshots/02-dashboard-light.jpg)
+
+![Realtime Quality Overview — Dark Mode](./docs/screenshots/08-dashboard-dark.png)
+
+### Operator PIN Login
+
+![Operator PIN Login](./docs/screenshots/01-login.png)
+
+### Inspection Desk (Specification-Driven Micrometer Classification)
+
+![Inspection Desk](./docs/screenshots/03-inspection-desk.png)
+
+### Lot Management & Rework Control
+
+![Lots & Rework Control](./docs/screenshots/04-lots-rework.png)
+
+### Lot Genealogy & Quantity Conservation
+
+![Lot Genealogy & Quantity Conservation](./docs/screenshots/05-genealogy.png)
+
+### Containment & Quarantine Desk (100% Sort & Quality Head Approval)
+
+![Containment Desk](./docs/screenshots/06-containment-desk.png)
+
+### Fail-Closed Dispatch Gate Verification
+
+![Dispatch Gate Verification](./docs/screenshots/07-dispatch-verify.png)
+
+---
+
 ## Architecture & Technology Stack
 
 - **Architecture**: Single-origin modular monolith served on `0.0.0.0:8080` (Express serves both REST APIs and the compiled React SPA in production).
